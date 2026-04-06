@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Horror Test</title>
+
+<style>
+body {
+  margin: 0;
+  background: black;
+  color: red;
+  font-family: monospace;
+  text-align: center;
+  overflow: hidden;
+}
+
+/* текст */
+h1 { margin-top: 10%; }
+
+/* кнопка */
+button {
+  padding: 15px 30px;
+  font-size: 20px;
+}
+
+/* предупреждение */
+.warning {
+  color: white;
+  font-size: 14px;
+  margin-top: 20px;
+}
+
+/* вспышка */
+.flash {
+  background: white !important;
+}
+
+/* кровь */
+.blood-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.drop {
+  position: absolute;
+  top: -50px;
+  width: 10px;
+  height: 60px;
+  background: linear-gradient(to bottom, darkred, red);
+  border-radius: 50%;
+  animation: drip linear infinite;
+}
+
+@keyframes drip {
+  to { transform: translateY(110vh); }
+}
+
+/* фото */
+#creepy {
+  width: 300px;
+  margin-top: 30px;
+  filter: contrast(1.5) brightness(0.7);
+}
+
+/* глитч */
+.glitch {
+  animation: glitch 0.2s infinite;
+}
+
+@keyframes glitch {
+  0% { transform: translate(0); }
+  20% { transform: translate(-5px, 5px); }
+  40% { transform: translate(5px, -5px); }
+  60% { transform: translate(-3px, 3px); }
+  80% { transform: translate(3px, -3px); }
+  100% { transform: translate(0); }
+}
+</style>
+</head>
+
+<body>
+
+<h1>⚠ SYSTEM TEST ⚠</h1>
+<p>Нажми кнопку</p>
+
+<button onclick="startTest()">START</button>
+
+<p class="warning">
+ВНИМАНИЕ: 010101010101010
+</p>
+
+<!-- музыка -->
+<audio id="bgMusic" loop>
+  <source src="sounds/music.mp3" type="audio/mpeg">
+</audio>
+
+<!-- фото -->
+<img id="creepy" src="images/photo1.png">
+
+<script>
+
+// кровь
+function createBlood() {
+  const container = document.createElement("div");
+  container.className = "blood-container";
+  document.body.appendChild(container);
+
+  setInterval(() => {
+    const drop = document.createElement("div");
+    drop.className = "drop";
+    drop.style.left = Math.random() * window.innerWidth + "px";
+    drop.style.animationDuration = (2 + Math.random() * 3) + "s";
+    container.appendChild(drop);
+    setTimeout(() => drop.remove(), 5000);
+  }, 100);
+}
+
+// вспышка
+function flash() {
+  document.body.classList.add("flash");
+  setTimeout(() => document.body.classList.remove("flash"), 80);
+}
+
+// звук с рандомным тоном
+function playSound(src, volume=1) {
+  let audio = new Audio(src);
+  audio.volume = volume;
+  audio.playbackRate = 0.8 + Math.random() * 0.6;
+  audio.play();
+}
+
+// старт
+function startTest() {
+
+  // музыка (с плавным входом)
+  let music = document.getElementById("bgMusic");
+  music.volume = 0;
+  music.play();
+
+  let vol = 0;
+  let fade = setInterval(() => {
+    vol += 0.05;
+    music.volume = vol;
+    if (vol >= 0.5) clearInterval(fade);
+  }, 200);
+
+  createBlood();
+
+  // ТОЛЬКО 2 звука
+  let sounds = [
+    "sounds/sound1.mp3",
+    "sounds/sound2.mp3"
+  ];
+
+  // начальные звуки
+  sounds.forEach((s, i) => {
+    setTimeout(() => {
+      flash();
+      playSound(s, 0.9);
+    }, i * 2000 + 1000);
+  });
+
+  // глитч фото
+  let img = document.getElementById("creepy");
+  let images = [
+    "images/photo1.png",
+    "images/photo2.png"
+  ];
+
+  setInterval(() => {
+    img.src = images[Math.floor(Math.random() * images.length)];
+    img.classList.add("glitch");
+    setTimeout(() => img.classList.remove("glitch"), 100);
+  }, 200);
+
+  // финальный хаос
+  setTimeout(() => {
+    let interval = setInterval(() => {
+      flash();
+      let randomSound = sounds[Math.floor(Math.random() * sounds.length)];
+      playSound(randomSound, 1);
+    }, 150);
+
+    setTimeout(() => clearInterval(interval), 5000);
+  }, 6000);
+}
+
+</script>
+
+</body>
+</html>
